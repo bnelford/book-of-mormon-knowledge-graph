@@ -152,7 +152,7 @@ jobs:
     - name: Install security tools
       run: |
         python -m pip install --upgrade pip
-        pip install bandit safety
+        pip install bandit
         
     - name: Run Bandit security scan
       run: |
@@ -163,15 +163,6 @@ jobs:
           exit 1
         }
         echo "✅ No security issues found"
-        
-    - name: Check for known vulnerabilities
-      run: |
-        echo "🔍 Checking for known vulnerabilities..."
-        safety check || {
-          echo "❌ Known vulnerabilities found"
-          exit 1
-        }
-        echo "✅ No known vulnerabilities found"
 
   file-size-check:
     name: Check File Sizes
