@@ -67,6 +67,7 @@
     {"id": "Helaman3", "label": "Helaman 3", "type": "person", "description": "Son of Helaman 2, called after his father; record keeper and chief judge", "references": ["Alma 63:11", "Helaman 3:21"]},
     {"id": "Nephi2", "label": "Nephi 2", "type": "person", "description": "Son of Helaman 3, named after Nephi 1; Nephite missionary", "references": ["Helaman 3:21", "Helaman 5:6"]},
     {"id": "Lehi4", "label": "Lehi 4", "type": "person", "description": "Son of Helaman 3, named after Lehi 1; Nephite missionary", "references": ["Helaman 3:21", "Helaman 5:6"]},
+    {"id": "Nephi3", "label": "Nephi 3", "type": "person", "description": "Eldest son of Nephi 2; first of the twelve disciples Jesus Christ called among the Nephites", "references": ["3 Nephi 1:2", "3 Nephi 11:18", "3 Nephi 19:4"]},
     {"id": "Shiblon", "label": "Shiblon", "type": "person", "references": ["Alma 38:1", "Alma 49:30", "Alma 63:1"]},
     {"id": "Corianton", "label": "Corianton", "type": "person", "references": ["Alma 39:1", "Alma 42:1", "Alma 43:1"]},
     {"id": "Amaleki2", "label": "Amaleki 2", "type": "person", "description": "Member of Ammon 1's expedition to the land of Nephi", "references": ["Mosiah 7:6"]},
@@ -86,6 +87,7 @@
     {"id": "Limhi", "label": "Limhi", "type": "person", "references": ["Mosiah 7:9", "Mosiah 19:26", "Mosiah 21:1"]},
     {"id": "Lamanites", "label": "Lamanites", "type": "group", "references": ["1 Nephi 12:23", "2 Nephi 5:14", "Alma 3:4"]},
     {"id": "Sons of Mosiah2", "label": "Sons of Mosiah 2", "type": "group", "references": ["Mosiah 27:34", "Mosiah 28:1", "Alma 17:1"]},
+    {"id": "Twelve Nephite disciples", "label": "Twelve Nephite disciples", "type": "group", "references": ["3 Nephi 12:1", "3 Nephi 19:4"]},
     {"id": "Lehi's sons", "label": "Lehi's sons", "type": "group", "references": ["1 Nephi 3:3", "1 Nephi 7:1", "1 Nephi 8:14"]},
     {"id": "Laman1", "label": "Laman 1", "type": "person", "description": "Eldest son of Lehi 1", "references": ["1 Nephi 2:5", "1 Nephi 3:11", "2 Nephi 5:14"]},
     {"id": "Lemuel", "label": "Lemuel", "type": "person", "references": ["1 Nephi 2:5", "1 Nephi 3:28", "2 Nephi 1:28"]},
@@ -106,8 +108,11 @@
     {"id": "Mormon1", "label": "Mormon 1", "type": "person", "description": "Father of the prophet Mormon 2", "references": ["Mormon 1:5"]},
     {"id": "Moroni2", "label": "Moroni 2", "type": "person", "description": "Son of Mormon 2; last Nephite record keeper", "references": ["Mormon 6:6", "Mormon 8:1", "Moroni 1:1"]},
     {"id": "Samuel the Lamanite", "label": "Samuel the Lamanite", "type": "person", "references": ["Helaman 13:2", "Helaman 14:1", "Helaman 16:1"]},
+    {"id": "Jesus Christ", "label": "Jesus Christ", "type": "person", "description": "The Son of God; appeared to the brother of Jared and ministered in person to the Nephites after His resurrection", "references": ["2 Nephi 25:19", "Mosiah 3:8", "Ether 3:14", "3 Nephi 11:10"]},
     {"id": "Event18", "label": "Title of Liberty raised by Moroni...", "type": "event", "date": "B.C. 73", "references": ["Alma 46:11", "Alma 46:21", "Alma 46:36"]},
-    {"id": "Event19", "label": "Nephite-Lamanite war led by Moroni...", "type": "event", "date": "B.C. 74", "references": ["Alma 43:3", "Alma 44:1", "Alma 44:20"]}
+    {"id": "Event19", "label": "Nephite-Lamanite war led by Moroni...", "type": "event", "date": "B.C. 74", "references": ["Alma 43:3", "Alma 44:1", "Alma 44:20"]},
+    {"id": "Event20", "label": "Signs of Christ’s birth in the Americas...", "type": "event", "date": "A.D. 1", "references": ["3 Nephi 1:13", "3 Nephi 1:15", "3 Nephi 1:19"]},
+    {"id": "Event21", "label": "Christ shows himself to the brother of Jared...", "type": "event", "references": ["Ether 3:6", "Ether 3:13", "Ether 3:16"]}
   ],
   "edges": [
     {"from": "Jared2", "to": "Brother of Jared", "label": "sibling_of", "references": ["Ether 1:32"]},
@@ -266,6 +271,25 @@
     {"from": "Lamoni", "to": "Ammon2", "label": "taught_by", "references": ["Alma 18:36", "Alma 18:39"]},
     {"from": "Lamoni", "to": "Lamanites", "label": "member_of", "references": ["Alma 17:20", "Alma 17:21"]},
     {"from": "Abish", "to": "Lamanites", "label": "member_of", "references": ["Alma 19:16"]},
-    {"from": "Lamanites", "to": "Aminadab", "label": "taught_by", "references": ["Helaman 5:39", "Helaman 5:41"]}
+    {"from": "Lamanites", "to": "Aminadab", "label": "taught_by", "references": ["Helaman 5:39", "Helaman 5:41"]},
+    {"from": "Jesus Christ", "to": "Event4", "label": "involved_in", "references": ["Ether 9:22"]},
+    {"from": "Jesus Christ", "to": "Event16", "label": "involved_in", "references": ["3 Nephi 9:15"]},
+    {"from": "Jesus Christ", "to": "Event17", "label": "involved_in", "references": ["3 Nephi 11:8", "3 Nephi 11:10"]},
+    {"from": "Jesus Christ", "to": "Event21", "label": "involved_in", "references": ["Ether 3:13", "Ether 3:14"]},
+    {"from": "Brother of Jared", "to": "Event21", "label": "involved_in", "references": ["Ether 3:6"]},
+    {"from": "Brother of Jared", "to": "Jesus Christ", "label": "taught_by", "references": ["Ether 3:14", "Ether 3:16"]},
+    {"from": "Jesus Christ", "to": "Event20", "label": "involved_in", "references": ["3 Nephi 1:13"]},
+    {"from": "Nephi3", "to": "Event20", "label": "involved_in", "references": ["3 Nephi 1:13"]},
+    {"from": "Nephites", "to": "Event20", "label": "involved_in", "references": ["3 Nephi 1:19"]},
+    {"from": "Event20", "to": "American continent", "label": "occurred_at", "references": ["3 Nephi 1:15"]},
+    {"from": "Event20", "to": "Lehi1", "label": "prophesied_by", "references": ["1 Nephi 10:4"]},
+    {"from": "Event20", "to": "Nephi1", "label": "prophesied_by", "references": ["1 Nephi 19:8", "2 Nephi 25:19"]},
+    {"from": "Event20", "to": "King Benjamin", "label": "prophesied_by", "references": ["Mosiah 3:8"]},
+    {"from": "Event20", "to": "Samuel the Lamanite", "label": "prophesied_by", "references": ["Helaman 14:3", "Helaman 14:4"]},
+    {"from": "Nephi2", "to": "Nephi3", "label": "parent_of", "references": ["3 Nephi 1:2"]},
+    {"from": "Nephi3", "to": "Twelve Nephite disciples", "label": "member_of", "references": ["3 Nephi 19:4"]},
+    {"from": "Nephi3", "to": "Jesus Christ", "label": "taught_by", "references": ["3 Nephi 11:18", "3 Nephi 11:21"]},
+    {"from": "Twelve Nephite disciples", "to": "Jesus Christ", "label": "taught_by", "references": ["3 Nephi 11:22", "3 Nephi 12:1"]},
+    {"from": "Nephites", "to": "Jesus Christ", "label": "taught_by", "references": ["3 Nephi 12:1"]}
   ]
 }

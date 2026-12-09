@@ -15,6 +15,7 @@ jobs:
   create-release:
     name: Create Release
     runs-on: ubuntu-latest
+    needs: validate-release
     permissions:
       contents: write
     environment:
@@ -104,63 +105,28 @@ jobs:
         print('✅ Release notes generated')
         "
         
-    - name: Create release
-      id: create-release
-      uses: actions/create-release@v1
+    - name: Create release with assets
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref_name || github.event.inputs.version }}
-        release_name: Book of Mormon Knowledge Graph ${{ github.ref_name || github.event.inputs.version }}
-        body_path: RELEASE_NOTES.md
-        draft: false
-        prerelease: false
-        
-    - name: Upload release assets
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create-release.outputs.upload_url }}
-        asset_path: knowledge-graph.html
-        asset_name: knowledge-graph.html
-        asset_content_type: text/html
-        
-    - name: Upload JSON data
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create-release.outputs.upload_url }}
-        asset_path: knowledge-graph.json
-        asset_name: knowledge-graph.json
-        asset_content_type: application/json
-        
-    - name: Upload validation script
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create-release.outputs.upload_url }}
-        asset_path: validate.py
-        asset_name: validate.py
-        asset_content_type: text/x-python
-        
-    - name: Upload contribution template
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create-release.outputs.upload_url }}
-        asset_path: contribution-template.json
-        asset_name: contribution-template.json
-        asset_content_type: application/json
+        GH_TOKEN: ${{ github.token }}
+        # A manual run's ref_name is the branch, so the version input must win
+        TAG: ${{ inputs.version || github.ref_name }}
+      run: |
+        # --target only applies when the tag does not exist yet (manual runs)
+        gh release create "$TAG" \
+          --title "Book of Mormon Knowledge Graph $TAG" \
+          --notes-file RELEASE_NOTES.md \
+          --target "$GITHUB_SHA" \
+          knowledge-graph.html \
+          knowledge-graph.json \
+          validate.py \
+          scripture-verse-counts.json \
+          contribution-template.json
 
+  # Runs first so a release is only published from validated data
   validate-release:
     name: Validate Release
     runs-on: ubuntu-latest
-    needs: create-release
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v7
@@ -193,11 +159,11 @@ jobs:
         kill $SERVER_PID 2>/dev/null || true
         
         echo "Testing Node.js server..."
-        timeout 10s node server.js &
+        timeout 10s node server.js --port=8001 &
         SERVER_PID=$!
         sleep 3
-        
-        if curl -f -s http://localhost:8000/knowledge-graph.html > /dev/null; then
+
+        if curl -f -s http://localhost:8001/knowledge-graph.html > /dev/null; then
           echo "✅ Node.js server works"
         else
           echo "❌ Node.js server failed"
