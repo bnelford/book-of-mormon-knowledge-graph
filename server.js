@@ -9,7 +9,9 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
-const PORT = 8000;
+// Allow overriding the port with --port=NNNN
+const portArg = process.argv.find(arg => arg.startsWith('--port='));
+const PORT = portArg ? parseInt(portArg.split('=')[1], 10) : 8000;
 
 // MIME types for different file extensions
 const mimeTypes = {

@@ -80,6 +80,8 @@ jobs:
 
   # Deployment job
   deploy:
+    # GitHub Pages hosts a single site per repo, so only main may deploy; PRs stop after build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     environment:
       name: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
       url: ${{ steps.deployment.outputs.page_url }}

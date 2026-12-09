@@ -591,6 +591,26 @@
       var detailsPane = document.getElementById("detailsPane");
       var detailsContent = document.getElementById("detailsContent");
 
+      // Book name -> URL slug used by churchofjesuschrist.org
+      var bookSlugs = {
+        '1 Nephi': '1-ne', '2 Nephi': '2-ne', 'Jacob': 'jacob', 'Enos': 'enos',
+        'Jarom': 'jarom', 'Omni': 'omni', 'Words of Mormon': 'w-of-m', 'Mosiah': 'mosiah',
+        'Alma': 'alma', 'Helaman': 'hel', '3 Nephi': '3-ne', '4 Nephi': '4-ne',
+        'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro'
+      };
+
+      // Function to build a link to a verse (or verse range) on the Church website
+      function scriptureUrl(ref) {
+        const match = ref.match(/^(.+?)\s+(\d+):(\d+)(?:[-–](\d+))?$/);
+        const slug = match && bookSlugs[match[1]];
+        if (!slug) {
+          return 'https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng';
+        }
+        const [, , chapter, verse, endVerse] = match;
+        const ids = endVerse ? `p${verse}-p${endVerse}` : `p${verse}`;
+        return `https://www.churchofjesuschrist.org/study/scriptures/bofm/${slug}/${chapter}?lang=eng&id=${ids}#p${verse}`;
+      }
+
       // Function to create clickable reference links
       function createReferenceLinks(references) {
         if (!references || references.length === 0) {
@@ -598,12 +618,10 @@
         }
         
         return references.map(ref => {
-          // Parse the reference (e.g., "1 Nephi 1:4" -> "1 Nephi 1:4")
-          const encodedRef = encodeURIComponent(ref);
-          const churchUrl = `https://www.churchofjesuschrist.org/study/scriptures/bofm/${encodedRef.toLowerCase().replace(/\s+/g, '-')}?lang=eng`;
-          const ldsUrl = `https://www.lds.org/scriptures/bofm/${encodedRef.toLowerCase().replace(/\s+/g, '-')}?lang=eng`;
-          
-          return `<a href="${churchUrl}" target="_blank" rel="noopener noreferrer" 
+          // Parse the reference (e.g., "1 Nephi 1:4" -> ".../bofm/1-ne/1?lang=eng&id=p4#p4")
+          const churchUrl = scriptureUrl(ref);
+
+          return `<a href="${churchUrl}" target="_blank" rel="noopener noreferrer"
                      style="color: #667eea; text-decoration: none; font-size: 13px; 
                             display: inline-block; margin: 2px 4px 2px 0; padding: 2px 6px; 
                             background: #f7fafc; border-radius: 4px; border: 1px solid #e2e8f0;
