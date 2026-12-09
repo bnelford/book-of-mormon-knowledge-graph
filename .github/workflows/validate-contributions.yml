@@ -25,12 +25,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Install dependencies
       run: |
@@ -73,12 +73,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Validate scriptural references
       run: |
@@ -151,12 +151,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Validate relationships
       run: |
@@ -172,7 +172,7 @@ jobs:
         valid_relationships = [
             'parent_of', 'sibling_of', 'ancestor_of', 'member_of', 'founded',
             'involved_in', 'occurred_at', 'converted', 'allied_with', 'opposed_by',
-            'prophesied_by', 'taught_by', 'resided_in'
+            'prophesied_by', 'taught_by', 'resided_in', 'spouse_of', 'named_after'
         ]
         
         # Get all node IDs
@@ -216,12 +216,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Test Python server
       run: |
@@ -242,9 +242,9 @@ jobs:
         kill $SERVER_PID 2>/dev/null || true
         
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '24'
         
     - name: Test Node.js server
       run: |
@@ -272,12 +272,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Generate statistics
       run: |
@@ -312,7 +312,7 @@ jobs:
         
     - name: Comment on PR
       if: github.event_name == 'pull_request'
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       with:
         script: |
           const fs = require('fs');

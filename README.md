@@ -208,12 +208,18 @@ The knowledge graph contains:
 - **Events**: Significant occurrences
 
 ### Relationship Types
-- **Family**: `parent_of`, `sibling_of`, `ancestor_of`
+- **Family**: `parent_of`, `sibling_of`, `spouse_of`, `ancestor_of`, `named_after`
 - **Social**: `allied_with`, `opposed_by`, `taught_by`
 - **Spiritual**: `prophesied_by`, `converted`
 - **Geographical**: `occurred_at`, `resided_in`
 - **Group**: `member_of`, `founded`
 - **Event**: `involved_in`
+
+### Conventions
+- **Edges read as a sentence**: `<from> <label> <to>`. `Nephi1 taught_by Lehi1` means Lehi 1 taught Nephi 1; `Event16 prophesied_by Samuel the Lamanite` means Samuel prophesied the event; `Nephi1 opposed_by Laman1` means Laman 1 opposed Nephi 1.
+- **Symmetric relationships** (`sibling_of`, `spouse_of`, `allied_with`) are stored once per pair.
+- **People who share a name** use the numbering from the [Index to the Triple Combination](https://www.churchofjesuschrist.org/study/scriptures/triple-index?lang=eng) (e.g. `Alma1`/`Alma2`, `Moroni1` the captain vs `Moroni2` the son of Mormon), with a short `description` saying who they are.
+- **Use `named_after` only when the text says so** (e.g. Helaman 5:6, Alma 63:11, 3 Nephi 5:12), not when it is inferred.
 
 ### File Structure
 ```
@@ -223,6 +229,7 @@ book-of-mormon-knowledge-graph/
 ├── server.py                     # Python server script
 ├── server.js                     # Node.js server script
 ├── validate.py                   # Validation script for contributors
+├── scripture-verse-counts.json   # Verses per chapter, used by validate.py
 ├── contribution-template.json    # Template for new contributions
 ├── CONTRIBUTING.md               # Detailed contribution guidelines
 ├── .github/                      # GitHub templates and workflows
@@ -240,10 +247,11 @@ python3 validate.py
 This script checks:
 - JSON structure validity
 - Required fields for nodes and edges
-- Duplicate IDs
-- Reference format validation
-- Relationship type statistics
-- Node type distribution
+- Duplicate IDs and duplicate edges
+- Every reference points to a verse that exists
+- Relationship types are known and connect the right node types (e.g. `occurred_at` goes from an event to a place)
+- Nodes with no relationships (warning)
+- Relationship type statistics and node type distribution
 
 **Contribution Template (`contribution-template.json`)**
 Use this file as a reference for:
@@ -323,7 +331,7 @@ Analyze these Book of Mormon entities and identify relationships between them:
 [Paste your entity list]
 
 Focus on these relationship types:
-- family relationships (parent_of, sibling_of, ancestor_of)
+- family relationships (parent_of, sibling_of, spouse_of, ancestor_of, named_after)
 - social relationships (allied_with, opposed_by, taught_by)
 - spiritual relationships (prophesied_by, converted)
 - geographical relationships (occurred_at, resided_in)

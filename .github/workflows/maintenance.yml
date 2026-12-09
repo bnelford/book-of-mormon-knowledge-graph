@@ -15,12 +15,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Check Python dependencies
       run: |
@@ -35,9 +35,9 @@ jobs:
         }
         
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '24'
         
     - name: Check Node.js dependencies
       run: |
@@ -61,14 +61,14 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Check CDN availability
       run: |
         echo "🔍 Checking external CDN dependencies..."
         
         # Check unpkg.com (Vis.js)
-        if curl -f -s --max-time 10 https://unpkg.com/vis-network@9.1.9/dist/vis-network.min.js > /dev/null; then
+        if curl -f -s --max-time 10 https://unpkg.com/vis-network@10.1.5/dist/vis-network.min.js > /dev/null; then
           echo "✅ unpkg.com (Vis.js) is accessible"
         else
           echo "❌ unpkg.com (Vis.js) is not accessible"
@@ -99,12 +99,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Update statistics in README
       run: |
@@ -167,12 +167,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Run security audit
       run: |
@@ -207,12 +207,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Generate maintenance report
       run: |
@@ -273,7 +273,7 @@ jobs:
         
     - name: Create issue if maintenance failed
       if: failure()
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       with:
         script: |
           const title = `🔧 Maintenance Check Failed - ${new Date().toISOString().split('T')[0]}`;

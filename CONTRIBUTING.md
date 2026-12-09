@@ -85,6 +85,7 @@ Format as JSON with nodes and edges arrays, including scriptural references for 
   "id": "unique_identifier",
   "label": "Display Name",
   "type": "person|group|place|event",
+  "description": "Who or what this is", // Optional; expected for numbered names
   "references": ["Book Chapter:Verse"],
   "date": "B.C. 600" // Optional for events
 }
@@ -110,6 +111,10 @@ Format as JSON with nodes and edges arrays, including scriptural references for 
 ### Data Consistency
 - Use consistent naming conventions
 - Follow existing ID patterns
+- Edges read as a sentence, `<from> <label> <to>`: `Nephi1 taught_by Lehi1` means Lehi 1 taught Nephi 1, and `prophesied_by` goes from the event to the prophet
+- Store symmetric relationships (`sibling_of`, `spouse_of`, `allied_with`) once per pair
+- Number people who share a name using the [Index to the Triple Combination](https://www.churchofjesuschrist.org/study/scriptures/triple-index?lang=eng) and add a `description`
+- Add `named_after` only when the text states it
 - Maintain proper JSON formatting
 - Include comprehensive references
 

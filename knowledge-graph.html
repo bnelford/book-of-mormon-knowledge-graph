@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Book of Mormon Knowledge Graph</title>
-  <script type="text/javascript" src="https://unpkg.com/vis-network@9.1.9/dist/vis-network.min.js"></script>
+  <script type="text/javascript" src="https://unpkg.com/vis-network@10.1.5/dist/vis-network.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style type="text/css">
     * {
@@ -410,6 +410,9 @@
         <option value="prophesied_by">Prophesied By</option>
         <option value="taught_by">Taught By</option>
         <option value="allied_with">Allied With</option>
+        <option value="spouse_of">Spouse Of</option>
+        <option value="named_after">Named After</option>
+        <option value="resided_in">Resided In</option>
       </select>
       <div class="filter-legend">
         <div class="legend-item">
@@ -459,7 +462,7 @@
       // Enhance nodes with additional details
       graphData.nodes = graphData.nodes.map(node => ({
         ...node,
-        title: `ID: ${node.id}\nType: ${node.type}\nLabel: ${node.label}`
+        title: `ID: ${node.id}\nType: ${node.type}\nLabel: ${node.label}` + (node.description ? `\n${node.description}` : '')
       }));
 
       // Add color coding for nodes based on their type
@@ -483,7 +486,10 @@
         'occurred_at': '#9f7aea',
         'founded': '#f56565',
         'converted': '#48bb78',
-        'ancestor_of': '#ed64a6'
+        'ancestor_of': '#ed64a6',
+        'spouse_of': '#c05621',
+        'named_after': '#718096',
+        'resided_in': '#2c7a7b'
       };
 
       graphData.nodes = graphData.nodes.map(node => ({
@@ -520,11 +526,7 @@
             strokeWidth: 2,
             strokeColor: '#ffffff'
           },
-          title: function(node) {
-            return node.references ? node.references.join(', ') : 'No references available';
-          },
           borderWidth: 3,
-          borderColor: '#ffffff',
           shadow: {
             enabled: true,
             color: 'rgba(0, 0, 0, 0.2)',
@@ -696,6 +698,9 @@
               ${nodeData.label}
               ${isSelected ? '<span style="font-size: 12px; color: #718096; margin-left: 8px;">(Selected)</span>' : ''}
             </h4>
+            ${nodeData.description ? `
+              <div style="margin-bottom: 12px; color: #4a5568; line-height: 1.5;">${nodeData.description}</div>
+            ` : ''}
             <div style="margin-bottom: 12px;">
               <span style="font-weight: 500; color: #4a5568;">Type:</span> 
               <span style="color: #667eea; font-weight: 500; text-transform: capitalize;">${nodeData.type}</span>

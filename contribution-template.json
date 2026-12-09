@@ -12,6 +12,7 @@
       "id": "example_person",
       "label": "Example Person",
       "type": "person",
+      "description": "Optional: who this is, especially when the name is shared",
       "references": ["1 Nephi 1:1", "1 Nephi 2:1"]
     },
     {
@@ -55,7 +56,7 @@
     }
   ],
   "relationship_types": {
-    "family": ["parent_of", "sibling_of", "ancestor_of"],
+    "family": ["parent_of", "sibling_of", "spouse_of", "ancestor_of", "named_after"],
     "social": ["allied_with", "opposed_by", "taught_by"],
     "spiritual": ["prophesied_by", "converted"],
     "geographical": ["occurred_at", "resided_in"],
