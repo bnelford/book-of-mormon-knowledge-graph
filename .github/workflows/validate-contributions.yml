@@ -83,65 +83,8 @@ jobs:
     - name: Validate scriptural references
       run: |
         echo "🔍 Validating scriptural references..."
-        python3 -c "
-        import json
-        import re
-        
-        # Load the knowledge graph
-        with open('knowledge-graph.json', 'r') as f:
-            data = json.load(f)
-        
-        # Valid Book of Mormon books
-        valid_books = [
-            '1 Nephi', '2 Nephi', 'Jacob', 'Enos', 'Jarom', 'Omni', 'Words of Mormon',
-            'Mosiah', 'Alma', 'Helaman', '3 Nephi', '4 Nephi', 'Mormon', 'Ether', 'Moroni'
-        ]
-        
-        # Reference pattern: Book Chapter:Verse
-        reference_pattern = r'^(.+?)\s+(\d+):(\d+)$'
-        
-        all_references = set()
-        issues = []
-        
-        # Collect all references from nodes
-        for node in data.get('nodes', []):
-            for ref in node.get('references', []):
-                all_references.add(ref)
-        
-        # Collect all references from edges
-        for edge in data.get('edges', []):
-            for ref in edge.get('references', []):
-                all_references.add(ref)
-        
-        # Validate each reference
-        for ref in all_references:
-            match = re.match(reference_pattern, ref)
-            if not match:
-                issues.append(f'Invalid reference format: {ref}')
-                continue
-                
-            book_chapter, verse = match.groups()
-            
-            # Check if book is valid
-            book_found = False
-            for valid_book in valid_books:
-                if book_chapter.startswith(valid_book):
-                    book_found = True
-                    break
-            
-            if not book_found:
-                issues.append(f'Unknown book in reference: {ref}')
-        
-        if issues:
-            print('❌ Reference validation issues found:')
-            for issue in issues[:10]:  # Show first 10 issues
-                print(f'  • {issue}')
-            if len(issues) > 10:
-                print(f'  ... and {len(issues) - 10} more issues')
-            exit(1)
-        else:
-            print(f'✅ All {len(all_references)} references are valid')
-        "
+        # validate.py checks every reference against the verse counts in scripture-verse-counts.json
+        python3 validate.py
 
   validate-relationships:
     name: Validate Relationships
@@ -235,7 +178,7 @@ jobs:
             echo "✅ Python server is working"
         else
             echo "❌ Python server failed to start or respond"
-            exit(1)
+            exit 1
         fi
         
         # Clean up
@@ -249,16 +192,16 @@ jobs:
     - name: Test Node.js server
       run: |
         echo "🔍 Testing Node.js server..."
-        timeout 10s node server.js &
+        timeout 10s node server.js --port=8001 &
         SERVER_PID=$!
         sleep 3
         
         # Test if server is responding
-        if curl -f http://localhost:8000/knowledge-graph.html > /dev/null 2>&1; then
+        if curl -f http://localhost:8001/knowledge-graph.html > /dev/null 2>&1; then
             echo "✅ Node.js server is working"
         else
             echo "❌ Node.js server failed to start or respond"
-            exit(1)
+            exit 1
         fi
         
         # Clean up
