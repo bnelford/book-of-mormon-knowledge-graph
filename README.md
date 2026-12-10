@@ -77,7 +77,7 @@ The Book of Mormon Knowledge Graph is an interactive web application that visual
 ### Key Features
 
 - **Interactive Network Visualization**: Explore entities and their relationships through an intuitive graph interface
-- **Advanced Filtering**: Filter relationships by type (family, social, spiritual, geographical)
+- **Advanced Filtering**: Toggle relationship and entity types; node sizes update to the relationships shown
 - **Color-Coded Relationships**: Visual distinction between different types of connections
 - **Scriptural References**: Direct links to the Church website for every reference
 - **Search Functionality**: Real-time search across all entities
@@ -157,11 +157,13 @@ You need one of the following to run the local server:
 ### Navigation
 - **Pan**: Click and drag anywhere on the graph to move around
 - **Zoom**: Use your mouse wheel or trackpad to zoom in and out
-- **Reset View**: Double-click on empty space to reset the view
+- **Reset View**: Double-click on empty space, or use **Fit to view**
 
 ### Exploring Nodes
-- **Hover**: Hover over any node to see detailed information in the sidebar
-- **Click**: Click on a node to select it and see its connections
+- **Node Size**: A node's size reflects how many relationships it has among those currently shown, so filtering shrinks nodes that lose connections. The legend in the lower left shows the scale.
+- **Hover**: Hover over a node for a quick summary in the sidebar
+- **Click**: Click a node to select it. Its neighbours stay highlighted, its relationships are labelled on the graph, and the sidebar lists every shown relationship with its references.
+- **Deep Links**: Selecting a node puts its ID in the URL (e.g. `knowledge-graph.html#Nephi1`), so a view can be shared
 - **Node Types**: Different colored nodes represent different entity types:
   - 🔴 **Red**: People (individuals like Nephi, Lehi, etc.)
   - 🟢 **Green**: Groups (families, tribes, nations)
@@ -169,19 +171,16 @@ You need one of the following to run the local server:
   - 🟡 **Yellow**: Events (significant occurrences and happenings)
 
 ### Understanding Connections
-- **Edges**: Lines connecting nodes show relationships between entities
-- **Hover on Edges**: Hover over connection lines to see relationship details with clickable references
-- **Color-Coded Relationships**: Different relationship types have distinct colors:
-  - 🔴 **Red**: "opposed_by" - Conflict and opposition relationships
-  - 🔵 **Blue**: "prophesied_by" - Prophetic relationships
-  - 🟢 **Green**: "taught_by" - Teaching and mentorship relationships
-  - 🟣 **Purple**: "allied_with" - Alliance and partnership relationships
-  - And many more...
+- **Edges**: Arrows point from the subject to the object of the relationship (e.g. Lehi 1 → *parent of* → Nephi 1)
+- **Click on Edges**: Click a connection line to see the relationship and its references
+- **Color-Coded Relationships**: Each relationship type has its own color, shown beside it in the **Relationships** filter
 
 ### Search and Filter
-1. **Search Bar**: Use the search box in the sidebar to find entities
-2. **Relationship Filter**: Use the dropdown to filter by relationship type
-3. **Click References**: All scriptural references are clickable links to the Church website
+1. **Search Bar**: Matches names, IDs and descriptions; use the arrow keys and Enter to pick a result
+2. **Relationships**: Toggle relationship types on and off (**All** / **None** reset them). Entities left with no shown relationships are hidden unless you untick that option.
+3. **Entity Types**: Toggle people, groups, places and events
+4. **Most Connected**: Ranks entities by the relationships currently shown
+5. **Click References**: All scriptural references are clickable links to the Church website
 
 ### Search Tips
 - **Partial Matches**: You don't need to type the full name
