@@ -4,917 +4,1357 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Book of Mormon Knowledge Graph</title>
-  <script type="text/javascript" src="https://unpkg.com/vis-network@10.1.5/dist/vis-network.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style type="text/css">
-    * {
+  <script src="https://unpkg.com/vis-network@10.1.5/dist/vis-network.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --panel: #ffffff;
+      --canvas: #fbfaf7;
+      --text: #1f2328;
+      --muted: #5c636c;
+      --faint: #8d939a;
+      --line: #e5e2db;
+      --chip: #f2f0ea;
+      --chip-hover: #e8e5dd;
+      --accent: #2f6fdb;
+      --shadow: 0 1px 2px rgba(20, 20, 20, 0.05), 0 8px 24px rgba(20, 20, 20, 0.07);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111316;
+        --panel: #191c20;
+        --canvas: #15181b;
+        --text: #e7e9ec;
+        --muted: #a4aab2;
+        --faint: #6e757d;
+        --line: #2a2e34;
+        --chip: #23272d;
+        --chip-hover: #2d3239;
+        --accent: #79a8ff;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
       margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+      height: 100%;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
       overflow: hidden;
     }
 
-    .main-container {
-      display: flex;
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
       height: 100vh;
-      position: relative;
     }
 
-    .graph-container {
-      flex: 1;
+    /* Graph stage */
+    .stage {
       position: relative;
-      margin: 20px;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-      background: white;
+      min-width: 0;
     }
 
     #mynetwork {
-      width: 100%;
-      height: 100%;
-      border-radius: 16px;
+      position: absolute;
+      inset: 0;
+      background: var(--canvas);
     }
 
-    .sidebar {
-      width: 350px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-left: 1px solid rgba(255, 255, 255, 0.2);
-      display: flex;
-      flex-direction: column;
-      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+    .overlay {
+      position: absolute;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
     }
 
-    .sidebar-header {
-      padding: 24px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+    .title-card {
+      top: 16px;
+      left: 16px;
+      padding: 12px 16px;
+      max-width: calc(100% - 32px);
     }
 
-    .sidebar-header h1 {
-      font-size: 20px;
-      font-weight: 600;
+    .title-card h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .title-card p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .size-legend {
+      left: 16px;
+      bottom: 16px;
+      padding: 12px 16px;
+    }
+
+    .size-legend .caption {
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 8px;
     }
 
-    .sidebar-header p {
-      font-size: 14px;
-      opacity: 0.9;
-      font-weight: 300;
+    .size-legend .samples {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
     }
 
-    .search-section {
-      padding: 24px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    .filter-section {
-      padding: 24px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    .filter-section h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: #2d3748;
-    }
-
-    .filter-legend {
+    .size-legend .sample {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
     }
 
-    .filter-legend .legend-item {
+    .size-legend .circle {
+      border-radius: 50%;
+      background: var(--faint);
+      opacity: 0.55;
+    }
+
+    .stage-tools {
+      top: 16px;
+      right: 16px;
+      display: flex;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      border: 0;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tool-btn:hover { background: var(--chip); color: var(--text); }
+
+    .loading {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
-      font-size: 12px;
-      color: #4a5568;
+      justify-content: center;
+      gap: 10px;
+      color: var(--muted);
+      background: var(--canvas);
+      transition: opacity 0.3s ease;
     }
 
-    .filter-legend .legend-color {
-      width: 12px;
-      height: 12px;
+    .loading.done { opacity: 0; pointer-events: none; }
+
+    .loading[hidden] { display: none; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--line);
+      border-top-color: var(--accent);
       border-radius: 50%;
-      margin-right: 8px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      animation: spin 0.9s linear infinite;
     }
 
-    .search-section h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: #2d3748;
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Side panel */
+    .panel {
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
+
+    .panel section {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .link-btn {
+      border: 0;
+      background: none;
+      padding: 0;
+      margin-left: 10px;
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Search */
+    .search { position: relative; }
 
     #searchInput {
       width: 100%;
-      padding: 12px 16px;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      font-size: 14px;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      background: white;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
+      color: var(--text);
+      font: inherit;
     }
 
     #searchInput:focus {
       outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
     }
 
     #searchResults {
-      max-height: 200px;
-      overflow-y: auto;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      margin-top: 12px;
-      background: white;
-    }
-
-    #searchResults div {
-      padding: 12px 16px;
-      cursor: pointer;
-      border-bottom: 1px solid #f7fafc;
-      transition: all 0.2s ease;
-      font-size: 14px;
-    }
-
-    #searchResults div:last-child {
-      border-bottom: none;
-    }
-
-    #searchResults div:hover {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      transform: translateX(4px);
-    }
-
-    .details-section {
-      flex: 1;
-      padding: 24px;
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      max-height: 280px;
       overflow-y: auto;
     }
 
-    .details-section h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: #2d3748;
-    }
+    #searchResults:empty { display: none; }
 
-    #detailsContent {
-      font-size: 14px;
-      line-height: 1.6;
-      color: #4a5568;
-      background: #f7fafc;
-      padding: 16px;
-      border-radius: 12px;
-      border-left: 4px solid #667eea;
-      transition: all 0.3s ease;
-      min-height: 120px;
-    }
-
-    .selected-node {
-      background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%) !important;
-      border-left: 4px solid #667eea !important;
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15) !important;
-    }
-
-    .selected-node h4 {
-      color: #667eea !important;
-    }
-
-    .legend {
-      position: absolute;
-      bottom: 24px;
-      left: 24px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .legend h4 {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 12px;
-      color: #2d3748;
-    }
-
-    .legend-item {
+    #searchResults li {
       display: flex;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 13px;
-      color: #4a5568;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
-    .legend-color {
-      width: 16px;
-      height: 16px;
+    #searchResults li[aria-selected="true"],
+    #searchResults li:hover { background: var(--chip); }
+
+    #searchResults .count {
+      margin-left: auto;
+      color: var(--faint);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #searchResults .empty {
+      color: var(--faint);
+      cursor: default;
+    }
+
+    .dot {
+      flex: none;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      margin-right: 12px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      display: inline-block;
     }
 
-    .title-overlay {
-      position: absolute;
-      top: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      padding: 16px 32px;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+    /* Filters */
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .title-overlay h1 {
-      font-size: 24px;
-      font-weight: 700;
-      color: #2d3748;
-      text-align: center;
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 4px 10px 4px 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .toggle:hover { background: var(--chip); }
+
+    .toggle[aria-pressed="false"] {
+      opacity: 0.45;
+      background: transparent;
+    }
+
+    .toggle[aria-pressed="false"] .dot { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--faint); }
+
+    .toggle .n {
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .options {
+      margin-top: 14px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .options input { accent-color: var(--accent); }
+
+    /* Most connected */
+    .ranking {
+      list-style: none;
       margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 2px;
     }
 
-    .title-overlay p {
-      font-size: 14px;
-      color: #718096;
-      text-align: center;
-      margin: 4px 0 0 0;
+    .ranking button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 90px 28px;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      background: none;
+      padding: 5px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .ranking button:hover { background: var(--chip); }
+
+    .ranking .name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .ranking .name span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ranking .bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--chip);
+      overflow: hidden;
+    }
+
+    .ranking .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .ranking .num {
+      text-align: right;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+    }
+
+    /* Details */
+    .placeholder {
+      color: var(--faint);
+      font-size: 13px;
+    }
+
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+
+    .entity-name {
+      margin: 4px 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .degree {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .degree strong {
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .description {
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .meta {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .subhead {
+      margin: 16px 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .refs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .ref {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--chip);
+      white-space: nowrap;
+    }
+
+    .ref:hover { background: var(--chip-hover); text-decoration: underline; }
+
+    .rel-group { margin-bottom: 12px; }
+
+    .rel-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .rel-head .n {
+      color: var(--faint);
       font-weight: 400;
     }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
+    .rel-list {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 18px;
+      display: grid;
+      gap: 4px;
     }
 
-    ::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 3px;
+    .rel-list li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
     }
 
-    ::-webkit-scrollbar-thumb {
-      background: #c1c1c1;
-      border-radius: 3px;
+    .node-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: var(--chip);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 13px;
+      cursor: pointer;
     }
 
-    ::-webkit-scrollbar-thumb:hover {
-      background: #a8a8a8;
+    .node-chip:hover { background: var(--chip-hover); }
+
+    .node-chip .dot { width: 8px; height: 8px; }
+
+    .rel-list .ref {
+      background: transparent;
+      padding: 0 3px;
+      font-size: 11.5px;
     }
 
-    /* Responsive design */
-    @media (max-width: 768px) {
-      .main-container {
-        flex-direction: column;
-      }
-      
-      .sidebar {
-        width: 100%;
-        height: 40vh;
-        order: 2;
-      }
-      
-      .graph-container {
-        height: 60vh;
-        margin: 10px;
-      }
-      
-      .legend {
-        bottom: 10px;
-        left: 10px;
-        right: 10px;
-        padding: 12px;
-      }
-      
-      .title-overlay {
-        top: 10px;
-        left: 10px;
-        right: 10px;
-        transform: none;
-        padding: 12px 20px;
-      }
-      
-      .title-overlay h1 {
-        font-size: 18px;
-      }
+    .edge-path {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 4px;
     }
 
-    /* Animation for smooth transitions */
-    .fade-in {
-      animation: fadeIn 0.3s ease-in;
+    .edge-path .verb {
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .note {
+      font-size: 12px;
+      color: var(--faint);
+      margin-top: 8px;
     }
 
-    /* Loading state */
-    .loading {
+    .error {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 100%;
-      font-size: 16px;
-      color: #718096;
+      padding: 24px;
+      color: #c0392b;
+      text-align: center;
     }
 
-    .spinner {
-      width: 20px;
-      height: 20px;
-      border: 2px solid #e2e8f0;
-      border-top: 2px solid #667eea;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin-right: 12px;
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    @media (max-width: 860px) {
+      body { overflow: auto; }
+
+      .app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 62vh auto;
+        height: auto;
+      }
+
+      .panel {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        overflow: visible;
+      }
+
+      .panel section { padding: 16px; }
+
+      .title-card { top: 10px; left: 10px; padding: 8px 12px; }
+      .title-card h1 { font-size: 15px; }
+      .stage-tools { top: auto; bottom: 10px; right: 10px; }
+      .size-legend {
+        left: 10px;
+        bottom: 10px;
+        padding: 8px 12px;
+        transform: scale(0.7);
+        transform-origin: bottom left;
+      }
     }
   </style>
 </head>
 <body>
-<div class="main-container">
-  <div class="graph-container">
-    <div id="mynetwork"></div>
-    
-    <div class="title-overlay">
-      <h1>Book of Mormon Knowledge Graph</h1>
-      <p>Explore the interconnected world of people, places, and events</p>
-    </div>
-    
-    <div class="legend">
-      <h4>Node Types</h4>
-      <div class="legend-item">
-        <div class="legend-color" style="background-color: #FF5733;"></div>
-        <span>Person</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background-color: #33FF57;"></div>
-        <span>Group</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background-color: #3357FF;"></div>
-        <span>Place</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-color" style="background-color: #FFC300;"></div>
-        <span>Event</span>
-      </div>
-    </div>
-  </div>
+<div class="app">
+  <main class="stage">
+    <div id="mynetwork" aria-label="Relationship graph"></div>
 
-  <div class="sidebar">
-    <div class="sidebar-header">
-      <h1>Knowledge Graph</h1>
-      <p>Interactive exploration of Book of Mormon entities</p>
+    <div class="overlay title-card">
+      <h1>Book of Mormon Knowledge Graph</h1>
+      <p id="stats">Loading…</p>
     </div>
-    
-    <div class="search-section">
-      <h3>Search</h3>
-      <input type="text" id="searchInput" placeholder="Search for people, places, events...">
-      <div id="searchResults"></div>
+
+    <div class="overlay stage-tools">
+      <button class="tool-btn" id="fitBtn" type="button">Fit to view</button>
+      <button class="tool-btn" id="clearBtn" type="button">Clear selection</button>
     </div>
-    
-    <div class="filter-section">
-      <h3>Filter Relationships</h3>
-      <select id="edgeFilter" style="width: 100%; padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: inherit; background: white; margin-bottom: 12px;">
-        <option value="all">All Relationships</option>
-        <option value="sibling_of">Sibling Of</option>
-        <option value="parent_of">Parent Of</option>
-        <option value="member_of">Member Of</option>
-        <option value="involved_in">Involved In</option>
-        <option value="occurred_at">Occurred At</option>
-        <option value="founded">Founded</option>
-        <option value="converted">Converted</option>
-        <option value="ancestor_of">Ancestor Of</option>
-        <option value="opposed_by">Opposed By</option>
-        <option value="prophesied_by">Prophesied By</option>
-        <option value="taught_by">Taught By</option>
-        <option value="allied_with">Allied With</option>
-        <option value="spouse_of">Spouse Of</option>
-        <option value="named_after">Named After</option>
-        <option value="resided_in">Resided In</option>
-      </select>
-      <div class="filter-legend">
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #e53e3e;"></div>
-          <span>Opposed By</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #3182ce;"></div>
-          <span>Prophesied By</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #38a169;"></div>
-          <span>Taught By</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #805ad5;"></div>
-          <span>Allied With</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #a0aec0;"></div>
-          <span>Other</span>
-        </div>
+
+    <div class="overlay size-legend" aria-hidden="true">
+      <div class="caption">Node size = relationships shown</div>
+      <div class="samples" id="sizeSamples"></div>
+    </div>
+
+    <div class="loading" id="loading"><div class="spinner"></div>Laying out the graph…</div>
+  </main>
+
+  <aside class="panel">
+    <section>
+      <h2>Search</h2>
+      <div class="search">
+        <input type="search" id="searchInput" placeholder="People, places, groups, events…"
+               autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchResults">
+        <ul id="searchResults" role="listbox"></ul>
       </div>
-    </div>
-    
-    <div class="details-section">
-      <h3>Details</h3>
-      <div id="detailsContent"><div style="text-align: center; color: #a0aec0; font-style: italic;">Click on a node to see detailed information, or hover over nodes and edges to preview details.</div></div>
-    </div>
-  </div>
+    </section>
+
+    <section aria-live="polite">
+      <h2>Details</h2>
+      <div id="detailsContent"></div>
+    </section>
+
+    <section>
+      <h2>Relationships
+        <span><button class="link-btn" id="relAll" type="button">All</button><button class="link-btn" id="relNone" type="button">None</button></span>
+      </h2>
+      <div class="toggles" id="relFilters"></div>
+      <div class="options">
+        <label><input type="checkbox" id="hideIsolated" checked> Hide entities with no relationships shown</label>
+        <label><input type="checkbox" id="showLabels"> Label every relationship on the graph</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Entity types</h2>
+      <div class="toggles" id="typeFilters"></div>
+    </section>
+
+    <section>
+      <h2>Most connected</h2>
+      <ol class="ranking" id="ranking"></ol>
+    </section>
+  </aside>
 </div>
 
-<script type="text/javascript">
-  // Load JSON data from external file
+<script>
+(function () {
+  'use strict';
+
+  var TYPE_COLORS = {
+    person: '#e4572e',
+    group: '#2e9e5b',
+    place: '#2f6fdb',
+    event: '#d99a00'
+  };
+
+  // Each relationship reads "<from> <out> <to>"; "inv" is the same edge read from the <to> side
+  var RELATIONSHIPS = {
+    parent_of:     { color: '#d97706', out: 'Parent of',     inv: 'Child of' },
+    sibling_of:    { color: '#ea580c', out: 'Sibling of',    inv: 'Sibling of' },
+    spouse_of:     { color: '#db2777', out: 'Spouse of',     inv: 'Spouse of' },
+    ancestor_of:   { color: '#b45309', out: 'Ancestor of',   inv: 'Descendant of' },
+    named_after:   { color: '#a16207', out: 'Named after',   inv: 'Namesake' },
+    member_of:     { color: '#0d9488', out: 'Member of',     inv: 'Members' },
+    founded:       { color: '#059669', out: 'Founded',       inv: 'Founded by' },
+    allied_with:   { color: '#7c3aed', out: 'Allied with',   inv: 'Allied with' },
+    opposed_by:    { color: '#dc2626', out: 'Opposed by',    inv: 'Opposed' },
+    taught_by:     { color: '#2563eb', out: 'Taught by',     inv: 'Taught' },
+    converted:     { color: '#16a34a', out: 'Converted',     inv: 'Converted by' },
+    prophesied_by: { color: '#4f46e5', out: 'Prophesied by', inv: 'Prophesied of' },
+    involved_in:   { color: '#64748b', out: 'Involved in',   inv: 'Involves' },
+    occurred_at:   { color: '#0891b2', out: 'Occurred at',   inv: 'Site of' },
+    resided_in:    { color: '#0e7490', out: 'Resided in',    inv: 'Home of' }
+  };
+
+  var FALLBACK_COLOR = '#8d939a';
+  var FONT_FACE = 'Inter, system-ui, sans-serif';
+  var EDGE_FONT_SIZE = 11;
+
+  // Book name -> URL slug used by churchofjesuschrist.org
+  var BOOK_SLUGS = {
+    '1 Nephi': '1-ne', '2 Nephi': '2-ne', 'Jacob': 'jacob', 'Enos': 'enos',
+    'Jarom': 'jarom', 'Omni': 'omni', 'Words of Mormon': 'w-of-m', 'Mosiah': 'mosiah',
+    'Alma': 'alma', 'Helaman': 'hel', '3 Nephi': '3-ne', '4 Nephi': '4-ne',
+    'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro'
+  };
+
+  function scriptureUrl(ref) {
+    var match = ref.match(/^(.+?)\s+(\d+):(\d+)(?:[-–](\d+))?$/);
+    var slug = match && BOOK_SLUGS[match[1]];
+    if (!slug) {
+      return 'https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng';
+    }
+    var chapter = match[2], verse = match[3], endVerse = match[4];
+    var ids = endVerse ? 'p' + verse + '-p' + endVerse : 'p' + verse;
+    return 'https://www.churchofjesuschrist.org/study/scriptures/bofm/' + slug + '/' + chapter +
+      '?lang=eng&id=' + ids + '#p' + verse;
+  }
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function alpha(hex, a) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    var n = parseInt(h, 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function prettify(label) {
+    var s = String(label).replace(/_/g, ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function relInfo(label) {
+    return RELATIONSHIPS[label] ||
+      { color: FALLBACK_COLOR, out: prettify(label), inv: prettify(label) + ' (incoming)' };
+  }
+
+  function typeColor(type) {
+    return TYPE_COLORS[type] || FALLBACK_COLOR;
+  }
+
+  function theme() {
+    var s = getComputedStyle(document.documentElement);
+    return {
+      text: s.getPropertyValue('--text').trim(),
+      muted: s.getPropertyValue('--muted').trim(),
+      canvas: s.getPropertyValue('--canvas').trim()
+    };
+  }
+
+  function referenceLinks(refs) {
+    if (!refs || refs.length === 0) {
+      return '<span class="placeholder">No references</span>';
+    }
+    return refs.map(function (ref) {
+      return '<a class="ref" href="' + esc(scriptureUrl(ref)) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(ref) + '</a>';
+    }).join('');
+  }
+
   fetch('knowledge-graph.json')
-    .then(response => {
+    .then(function (response) {
       if (!response.ok) {
         throw new Error('Failed to load knowledge-graph.json: ' + response.statusText);
       }
       return response.json();
     })
-    .then(graphData => {
-      // Validate JSON structure
-      if (!graphData.nodes || !graphData.edges) {
-        throw new Error('Invalid JSON structure: nodes or edges missing');
-      }
-      // Enhance nodes with additional details
-      graphData.nodes = graphData.nodes.map(node => ({
-        ...node,
-        title: `ID: ${node.id}\nType: ${node.type}\nLabel: ${node.label}` + (node.description ? `\n${node.description}` : '')
-      }));
-
-      // Add color coding for nodes based on their type
-      var colorByType = {
-        person: '#FF5733',
-        group: '#33FF57',
-        place: '#3357FF',
-        event: '#FFC300'
-      };
-
-      // Add color coding for edges based on their relationship type
-      var colorByRelationship = {
-        'opposed_by': '#e53e3e',
-        'prophesied_by': '#3182ce',
-        'taught_by': '#38a169',
-        'allied_with': '#805ad5',
-        'sibling_of': '#ed8936',
-        'parent_of': '#d69e2e',
-        'member_of': '#38b2ac',
-        'involved_in': '#4299e1',
-        'occurred_at': '#9f7aea',
-        'founded': '#f56565',
-        'converted': '#48bb78',
-        'ancestor_of': '#ed64a6',
-        'spouse_of': '#c05621',
-        'named_after': '#718096',
-        'resided_in': '#2c7a7b'
-      };
-
-      graphData.nodes = graphData.nodes.map(node => ({
-        ...node,
-        color: colorByType[node.type] || '#CCCCCC' // Default color for unknown types
-      }));
-
-      // Add color coding to edges
-      graphData.edges = graphData.edges.map(edge => ({
-        ...edge,
-        color: {
-          color: colorByRelationship[edge.label] || '#a0aec0',
-          highlight: colorByRelationship[edge.label] || '#667eea',
-          hover: colorByRelationship[edge.label] || '#667eea'
-        }
-      }));
-
-      // Initialize vis.js network
-      var container = document.getElementById('mynetwork');
-      if (!container) {
-        throw new Error('Container element #mynetwork not found');
-      }
-      var data = {
-        nodes: new vis.DataSet(graphData.nodes),
-        edges: new vis.DataSet(graphData.edges)
-      };
-      var options = {
-        nodes: {
-          shape: 'dot',
-          size: 20,
-          font: { 
-            size: 14,
-            color: '#2d3748',
-            strokeWidth: 2,
-            strokeColor: '#ffffff'
-          },
-          borderWidth: 3,
-          shadow: {
-            enabled: true,
-            color: 'rgba(0, 0, 0, 0.2)',
-            size: 8,
-            x: 2,
-            y: 2
-          }
-        },
-        edges: {
-          arrows: 'to',
-          font: { 
-            size: 12,
-            color: '#4a5568',
-            strokeWidth: 2,
-            strokeColor: '#ffffff'
-          },
-          color: { 
-            color: '#a0aec0',
-            highlight: '#667eea',
-            hover: '#667eea'
-          },
-          smooth: {
-            type: 'continuous',
-            forceDirection: 'none',
-            roundness: 0.4
-          },
-          width: 2,
-          shadow: {
-            enabled: true,
-            color: 'rgba(0, 0, 0, 0.1)',
-            size: 4,
-            x: 1,
-            y: 1
-          }
-        },
-        physics: {
-          forceAtlas2Based: {
-            springLength: 120,
-            springConstant: 0.04,
-            damping: 0.09,
-            avoidOverlap: 0.5
-          },
-          minVelocity: 0.75,
-          solver: 'forceAtlas2Based',
-          stabilization: {
-            enabled: true,
-            iterations: 100,
-            updateInterval: 25
-          }
-        },
-        interaction: {
-          tooltipDelay: 300,
-          hover: true,
-          hoverConnectedEdges: true,
-          selectConnectedEdges: false
-        },
-        layout: {
-          improvedLayout: true
-        }
-      };
-      var network = new vis.Network(container, data, options);
-
-      // Remove modal logic
-      var detailsPane = document.getElementById("detailsPane");
-      var detailsContent = document.getElementById("detailsContent");
-
-      // Book name -> URL slug used by churchofjesuschrist.org
-      var bookSlugs = {
-        '1 Nephi': '1-ne', '2 Nephi': '2-ne', 'Jacob': 'jacob', 'Enos': 'enos',
-        'Jarom': 'jarom', 'Omni': 'omni', 'Words of Mormon': 'w-of-m', 'Mosiah': 'mosiah',
-        'Alma': 'alma', 'Helaman': 'hel', '3 Nephi': '3-ne', '4 Nephi': '4-ne',
-        'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro'
-      };
-
-      // Function to build a link to a verse (or verse range) on the Church website
-      function scriptureUrl(ref) {
-        const match = ref.match(/^(.+?)\s+(\d+):(\d+)(?:[-–](\d+))?$/);
-        const slug = match && bookSlugs[match[1]];
-        if (!slug) {
-          return 'https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng';
-        }
-        const [, , chapter, verse, endVerse] = match;
-        const ids = endVerse ? `p${verse}-p${endVerse}` : `p${verse}`;
-        return `https://www.churchofjesuschrist.org/study/scriptures/bofm/${slug}/${chapter}?lang=eng&id=${ids}#p${verse}`;
-      }
-
-      // Function to create clickable reference links
-      function createReferenceLinks(references) {
-        if (!references || references.length === 0) {
-          return '<span style="color: #a0aec0; font-style: italic;">No references available</span>';
-        }
-        
-        return references.map(ref => {
-          // Parse the reference (e.g., "1 Nephi 1:4" -> ".../bofm/1-ne/1?lang=eng&id=p4#p4")
-          const churchUrl = scriptureUrl(ref);
-
-          return `<a href="${churchUrl}" target="_blank" rel="noopener noreferrer"
-                     style="color: #667eea; text-decoration: none; font-size: 13px; 
-                            display: inline-block; margin: 2px 4px 2px 0; padding: 2px 6px; 
-                            background: #f7fafc; border-radius: 4px; border: 1px solid #e2e8f0;
-                            transition: all 0.2s ease;" 
-                     onmouseover="this.style.background='#667eea'; this.style.color='white'; this.style.borderColor='#667eea';"
-                     onmouseout="this.style.background='#f7fafc'; this.style.color='#667eea'; this.style.borderColor='#e2e8f0';">
-                   ${ref}
-                 </a>`;
-        }).join('');
-      }
-
-      // Function to get connected nodes
-      function getConnectedNodes(nodeId) {
-        const connectedEdges = graphData.edges.filter(edge => 
-          edge.from === nodeId || edge.to === nodeId
-        );
-        
-        const connectedNodeIds = new Set();
-        connectedEdges.forEach(edge => {
-          if (edge.from === nodeId) connectedNodeIds.add(edge.to);
-          if (edge.to === nodeId) connectedNodeIds.add(edge.from);
-        });
-        
-        return Array.from(connectedNodeIds).map(id => {
-          const node = graphData.nodes.find(n => n.id === id);
-          const edge = connectedEdges.find(e => 
-            (e.from === nodeId && e.to === id) || (e.to === nodeId && e.from === id)
-          );
-          return { node, relationship: edge ? edge.label : 'connected' };
-        });
-      }
-
-      // Function to display detailed node information
-      function displayNodeDetails(nodeData, isSelected = false) {
-        const referencesHtml = createReferenceLinks(nodeData.references);
-        const selectionClass = isSelected ? 'selected-node' : '';
-        const connectedNodes = isSelected ? getConnectedNodes(nodeData.id) : [];
-        
-        let connectionsHtml = '';
-        if (isSelected && connectedNodes.length > 0) {
-          connectionsHtml = `
-            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
-              <div style="font-weight: 500; color: #4a5568; margin-bottom: 8px;">Connected Entities:</div>
-              <div style="display: flex; flex-wrap: wrap; gap: 4px;">
-                ${connectedNodes.map(({ node, relationship }) => `
-                  <span style="display: inline-block; padding: 2px 6px; background: #edf2f7; 
-                               border-radius: 4px; font-size: 12px; color: #4a5568; cursor: pointer;
-                               transition: all 0.2s ease;" 
-                        onmouseover="this.style.background='#667eea'; this.style.color='white';"
-                        onmouseout="this.style.background='#edf2f7'; this.style.color='#4a5568';"
-                        onclick="
-                          const nodeData = graphData.nodes.find(n => n.id === '${node.id}');
-                          if (nodeData) {
-                            selectedNodeId = '${node.id}';
-                            displayNodeDetails(nodeData, true);
-                            highlightNode('${node.id}');
-                          }
-                        ">
-                    ${node.label}
-                    <span style="color: #a0aec0; font-size: 10px;">(${relationship})</span>
-                  </span>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }
-        
-        detailsContent.innerHTML = `
-          <div class="fade-in ${selectionClass}">
-            <h4 style="margin: 0 0 12px 0; color: #2d3748; font-size: 18px; font-weight: 600; 
-                       ${isSelected ? 'color: #667eea;' : ''}">
-              ${nodeData.label}
-              ${isSelected ? '<span style="font-size: 12px; color: #718096; margin-left: 8px;">(Selected)</span>' : ''}
-            </h4>
-            ${nodeData.description ? `
-              <div style="margin-bottom: 12px; color: #4a5568; line-height: 1.5;">${nodeData.description}</div>
-            ` : ''}
-            <div style="margin-bottom: 12px;">
-              <span style="font-weight: 500; color: #4a5568;">Type:</span> 
-              <span style="color: #667eea; font-weight: 500; text-transform: capitalize;">${nodeData.type}</span>
-            </div>
-            <div style="margin-bottom: 12px;">
-              <span style="font-weight: 500; color: #4a5568;">ID:</span> 
-              <span style="color: #718096; font-family: monospace; font-size: 12px;">${nodeData.id}</span>
-            </div>
-            <div>
-              <div style="font-weight: 500; color: #4a5568; margin-bottom: 8px;">Scriptural References:</div>
-              <div style="line-height: 1.6;">
-                ${referencesHtml}
-              </div>
-            </div>
-            ${nodeData.date ? `
-              <div style="margin-top: 12px;">
-                <span style="font-weight: 500; color: #4a5568;">Date:</span> 
-                <span style="color: #667eea; font-weight: 500;">${nodeData.date}</span>
-              </div>
-            ` : ''}
-            ${connectionsHtml}
-          </div>`;
-      }
-
-      network.on('hoverNode', function (params) {
-        var nodeId = params.node;
-        var nodeData = graphData.nodes.find(node => node.id === nodeId);
-        if (nodeData) {
-          displayNodeDetails(nodeData);
-        }
-      });
-
-      network.on('hoverEdge', function (params) {
-        var edgeId = params.edge;
-        var edgeData = graphData.edges.find(edge => edge.id === edgeId);
-        if (edgeData) {
-          const fromNode = graphData.nodes.find(n => n.id === edgeData.from);
-          const toNode = graphData.nodes.find(n => n.id === edgeData.to);
-          const referencesHtml = edgeData.references ? createReferenceLinks(edgeData.references) : '<span style="color: #a0aec0; font-style: italic;">No references available</span>';
-          
-          detailsContent.innerHTML = `
-            <div class="fade-in">
-              <h4 style="margin: 0 0 12px 0; color: #2d3748; font-size: 16px; font-weight: 600;">Relationship</h4>
-              <div style="margin-bottom: 8px;">
-                <span style="font-weight: 500; color: #4a5568;">From:</span> 
-                <span style="color: #667eea; font-weight: 500;">${fromNode ? fromNode.label : edgeData.from}</span>
-              </div>
-              <div style="margin-bottom: 8px;">
-                <span style="font-weight: 500; color: #4a5568;">To:</span> 
-                <span style="color: #667eea; font-weight: 500;">${toNode ? toNode.label : edgeData.to}</span>
-              </div>
-              <div style="margin-bottom: 12px;">
-                <span style="font-weight: 500; color: #4a5568;">Relationship:</span> 
-                <span style="color: #718096; text-transform: capitalize;">${edgeData.label || 'Connected'}</span>
-              </div>
-              <div>
-                <div style="font-weight: 500; color: #4a5568; margin-bottom: 8px;">Scriptural References:</div>
-                <div style="line-height: 1.6;">
-                  ${referencesHtml}
-                </div>
-              </div>
-            </div>`;
-        }
-      });
-
-      // Track selected node
-      var selectedNodeId = null;
-
-      // Handle node clicks
-      network.on('click', function (params) {
-        if (params.nodes.length > 0) {
-          var nodeId = params.nodes[0];
-          var nodeData = graphData.nodes.find(node => node.id === nodeId);
-          
-          if (nodeData) {
-            selectedNodeId = nodeId;
-            displayNodeDetails(nodeData, true);
-            highlightNode(nodeId);
-            
-            // Add a small animation to show selection
-            detailsContent.style.transform = 'scale(1.02)';
-            setTimeout(() => {
-              detailsContent.style.transform = 'scale(1)';
-            }, 200);
-          }
-        } else {
-          // Clicked on empty space - deselect
-          selectedNodeId = null;
-          detailsContent.innerHTML = '<div style="text-align: center; color: #a0aec0; font-style: italic;">Click on a node to see detailed information, or hover over nodes and edges to preview details.</div>';
-          
-          // Reset node highlighting
-          graphData.nodes = graphData.nodes.map(node => ({
-            ...node,
-            borderWidth: 3,
-            shadow: {
-              enabled: true,
-              color: 'rgba(0, 0, 0, 0.2)',
-              size: 8,
-              x: 2,
-              y: 2
-            }
-          }));
-          
-          network.setData({
-            nodes: new vis.DataSet(graphData.nodes),
-            edges: new vis.DataSet(graphData.edges)
-          });
-        }
-      });
-
-      network.on('blurNode', function () {
-        if (!selectedNodeId) {
-          detailsContent.innerHTML = '<div style="text-align: center; color: #a0aec0; font-style: italic;">Click on a node to see detailed information, or hover over nodes and edges to preview details.</div>';
-        }
-      });
-
-      network.on('blurEdge', function () {
-        if (!selectedNodeId) {
-          detailsContent.innerHTML = '<div style="text-align: center; color: #a0aec0; font-style: italic;">Click on a node to see detailed information, or hover over nodes and edges to preview details.</div>';
-        }
-      });
-
-      // Legend and title are now in the HTML structure
-
-      var searchInput = document.getElementById("searchInput");
-      var searchResults = document.getElementById("searchResults");
-      var edgeFilter = document.getElementById("edgeFilter");
-
-      // Edge filtering functionality
-      function filterEdges(relationshipType) {
-        var filteredEdges;
-        if (relationshipType === 'all') {
-          filteredEdges = graphData.edges;
-        } else {
-          filteredEdges = graphData.edges.filter(edge => edge.label === relationshipType);
-        }
-        
-        network.setData({
-          nodes: new vis.DataSet(graphData.nodes),
-          edges: new vis.DataSet(filteredEdges)
-        });
-      }
-
-      // Add event listener for edge filtering
-      edgeFilter.addEventListener('change', function() {
-        filterEdges(this.value);
-      });
-
-      // Add a function to highlight a node
-      function highlightNode(nodeId) {
-        // Reset all nodes to default style
-        graphData.nodes = graphData.nodes.map(node => ({
-          ...node,
-          borderWidth: 2,
-          shadow: false
-        }));
-
-        // Highlight the selected node
-        var selectedNode = graphData.nodes.find(node => node.id === nodeId);
-        if (selectedNode) {
-          selectedNode.borderWidth = 6;
-          selectedNode.shadow = {
-            enabled: true,
-            color: 'rgba(0, 255, 0, 0.8)',
-            size: 15,
-            x: 0,
-            y: 0
-          };
-        }
-
-        // Update the network
-        network.setData({
-          nodes: new vis.DataSet(graphData.nodes),
-          edges: new vis.DataSet(graphData.edges)
-        });
-      }
-
-      searchInput.addEventListener("input", function () {
-        var query = searchInput.value.toLowerCase();
-        searchResults.innerHTML = "";
-
-        if (query) {
-          var results = graphData.nodes.filter(node =>
-            node.label.toLowerCase().includes(query)
-          );
-
-          results.forEach(node => {
-            var resultDiv = document.createElement("div");
-            resultDiv.textContent = node.label;
-            resultDiv.addEventListener("click", function () {
-              // Select the node from search
-              selectedNodeId = node.id;
-              displayNodeDetails(node, true);
-              highlightNode(node.id);
-              
-              // Clear search results
-              searchInput.value = '';
-              searchResults.innerHTML = '';
-              
-              // Add selection animation
-              detailsContent.style.transform = 'scale(1.02)';
-              setTimeout(() => {
-                detailsContent.style.transform = 'scale(1)';
-              }, 200);
-            });
-            searchResults.appendChild(resultDiv);
-          });
-        }
-      });
-    })
-    .catch(error => {
+    .then(init)
+    .catch(function (error) {
       console.error('Error initializing graph:', error);
-      document.getElementById('mynetwork').innerHTML = '<p>Error loading graph: ' + error.message + '</p>';
+      document.getElementById('loading').classList.add('done');
+      var box = document.createElement('div');
+      box.className = 'error';
+      box.textContent = 'Error loading graph: ' + error.message;
+      document.getElementById('mynetwork').appendChild(box);
     });
+
+  function init(graphData) {
+    if (!graphData.nodes || !graphData.edges) {
+      throw new Error('Invalid JSON structure: nodes or edges missing');
+    }
+
+    var nodes = graphData.nodes;
+    var edges = graphData.edges.map(function (edge, i) {
+      return Object.assign({}, edge, { id: 'e' + i });
+    });
+    var nodeById = new Map(nodes.map(function (n) { return [n.id, n]; }));
+    var edgeById = new Map(edges.map(function (e) { return [e.id, e]; }));
+
+    var incident = new Map(nodes.map(function (n) { return [n.id, []]; }));
+    edges.forEach(function (e) {
+      if (incident.has(e.from)) incident.get(e.from).push(e);
+      if (e.to !== e.from && incident.has(e.to)) incident.get(e.to).push(e);
+    });
+
+    // Sizes use one fixed scale, so filtering visibly shrinks nodes that lose relationships
+    var MAX_DEGREE = Math.max(1, Math.max.apply(null, nodes.map(function (n) { return incident.get(n.id).length; })));
+
+    function nodeSize(degree) {
+      return degree === 0 ? 5 : 7 + 31 * Math.sqrt(degree / MAX_DEGREE);
+    }
+
+    function fontSize(degree) {
+      return 11 + 9 * Math.sqrt(degree / MAX_DEGREE);
+    }
+
+    var relOrder = Object.keys(RELATIONSHIPS);
+    var relCounts = {};
+    edges.forEach(function (e) { relCounts[e.label] = (relCounts[e.label] || 0) + 1; });
+    var relTypes = Object.keys(relCounts).sort(function (a, b) {
+      var ia = relOrder.indexOf(a), ib = relOrder.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    });
+
+    var typeCounts = {};
+    nodes.forEach(function (n) { typeCounts[n.type] = (typeCounts[n.type] || 0) + 1; });
+    var entityTypes = Object.keys(TYPE_COLORS).filter(function (t) { return typeCounts[t]; })
+      .concat(Object.keys(typeCounts).filter(function (t) { return !TYPE_COLORS[t]; }));
+
+    var state = {
+      rels: new Set(relTypes),
+      types: new Set(entityTypes),
+      hideIsolated: true,
+      showLabels: false,
+      selected: null,   // { kind: 'node' | 'edge', id }
+      hovered: null     // node id previewed while nothing is selected
+    };
+
+    var degrees = new Map();
+
+    function edgeShown(e) {
+      var from = nodeById.get(e.from), to = nodeById.get(e.to);
+      return state.rels.has(e.label) && !!from && !!to &&
+        state.types.has(from.type) && state.types.has(to.type);
+    }
+
+    function shownEdgesOf(id) {
+      return incident.get(id).filter(edgeShown);
+    }
+
+    function computeDegrees() {
+      degrees = new Map(nodes.map(function (n) { return [n.id, 0]; }));
+      edges.forEach(function (e) {
+        if (!edgeShown(e)) return;
+        degrees.set(e.from, degrees.get(e.from) + 1);
+        if (e.to !== e.from) degrees.set(e.to, degrees.get(e.to) + 1);
+      });
+    }
+
+    function focusSets() {
+      var sel = state.selected;
+      if (!sel) return null;
+      if (sel.kind === 'edge') {
+        var e = edgeById.get(sel.id);
+        return { nodes: new Set([e.from, e.to]), edges: new Set([e.id]) };
+      }
+      var focusNodes = new Set([sel.id]);
+      var focusEdges = new Set();
+      shownEdgesOf(sel.id).forEach(function (e) {
+        focusEdges.add(e.id);
+        focusNodes.add(e.from);
+        focusNodes.add(e.to);
+      });
+      return { nodes: focusNodes, edges: focusEdges };
+    }
+
+    function tooltip(lines) {
+      var el = document.createElement('div');
+      lines.forEach(function (line, i) {
+        var row = document.createElement('div');
+        row.textContent = line;
+        if (i === 0) row.style.fontWeight = '600';
+        el.appendChild(row);
+      });
+      return el;
+    }
+
+    function plural(n, word) {
+      return n + ' ' + word + (n === 1 ? '' : 's');
+    }
+
+    function nodeUpdates(t, focus) {
+      return nodes.map(function (n) {
+        var degree = degrees.get(n.id);
+        var isSelected = state.selected && state.selected.kind === 'node' && state.selected.id === n.id;
+        var inFocus = focus && focus.nodes.has(n.id);
+        var hidden = !state.types.has(n.type) || (state.hideIsolated && degree === 0 && !inFocus);
+        var dim = focus && !inFocus;
+        var base = typeColor(n.type);
+        return {
+          id: n.id,
+          hidden: hidden,
+          size: nodeSize(degree),
+          mass: 1 + degree / 3,
+          borderWidth: isSelected ? 3 : 1.5,
+          color: {
+            background: dim ? alpha(base, 0.15) : base,
+            border: isSelected ? t.text : (dim ? alpha(base, 0.15) : t.canvas),
+            highlight: { background: base, border: t.text },
+            hover: { background: base, border: t.text }
+          },
+          // vis replaces rather than merges a per-item font, so every font field is set here
+          font: {
+            face: FONT_FACE,
+            size: fontSize(degree),
+            color: dim ? alpha(t.text, 0.25) : t.text,
+            strokeWidth: 3,
+            strokeColor: t.canvas
+          },
+          title: tooltip([n.label, prettify(n.type) + ' · ' + plural(degree, 'relationship') + ' shown'])
+        };
+      });
+    }
+
+    function edgeUpdates(t, focus) {
+      return edges.map(function (e) {
+        var shown = edgeShown(e);
+        var inFocus = focus && focus.edges.has(e.id);
+        var color = relInfo(e.label).color;
+        var from = nodeById.get(e.from), to = nodeById.get(e.to);
+        return {
+          id: e.id,
+          hidden: !shown,
+          label: shown && (state.showLabels || inFocus) ? prettify(e.label).toLowerCase() : '',
+          width: inFocus ? 2.5 : 1.2,
+          color: {
+            color: focus ? (inFocus ? color : alpha(color, 0.07)) : alpha(color, 0.5),
+            highlight: color,
+            hover: color,
+            inherit: false
+          },
+          font: {
+            face: FONT_FACE,
+            size: EDGE_FONT_SIZE,
+            color: t.muted,
+            strokeWidth: 3,
+            strokeColor: t.canvas,
+            align: 'horizontal'
+          },
+          title: tooltip([
+            (from ? from.label : e.from) + ' → ' + (to ? to.label : e.to),
+            relInfo(e.label).out
+          ])
+        };
+      });
+    }
+
+    var nodesDS = new vis.DataSet(nodes.map(function (n) { return { id: n.id, label: n.label }; }));
+    var edgesDS = new vis.DataSet(edges.map(function (e) { return { id: e.id, from: e.from, to: e.to }; }));
+
+    var network = null;
+
+    function refresh() {
+      computeDegrees();
+      var t = theme();
+      var focus = focusSets();
+      nodesDS.update(nodeUpdates(t, focus));
+      edgesDS.update(edgeUpdates(t, focus));
+      renderStats();
+      renderRanking();
+      renderDetails();
+    }
+
+    // ---------- Panel rendering ----------
+
+    var statsEl = document.getElementById('stats');
+    var detailsEl = document.getElementById('detailsContent');
+    var rankingEl = document.getElementById('ranking');
+
+    function visibleNodeIds() {
+      return nodes.filter(function (n) {
+        var item = nodesDS.get(n.id);
+        return item && !item.hidden;
+      }).map(function (n) { return n.id; });
+    }
+
+    function renderStats() {
+      var shownEdges = edges.filter(edgeShown).length;
+      var shownNodes = visibleNodeIds().length;
+      statsEl.textContent = shownNodes + (shownNodes === 1 ? ' entity' : ' entities') +
+        ' · ' + plural(shownEdges, 'relationship') + ' shown';
+    }
+
+    function renderRanking() {
+      var ids = visibleNodeIds().filter(function (id) { return degrees.get(id) > 0; });
+      ids.sort(function (a, b) {
+        return degrees.get(b) - degrees.get(a) || nodeById.get(a).label.localeCompare(nodeById.get(b).label);
+      });
+      var top = ids.slice(0, 10);
+      if (top.length === 0) {
+        rankingEl.innerHTML = '<li class="placeholder">No relationships shown.</li>';
+        return;
+      }
+      var max = degrees.get(top[0]);
+      rankingEl.innerHTML = top.map(function (id) {
+        var n = nodeById.get(id);
+        var d = degrees.get(id);
+        var color = typeColor(n.type);
+        return '<li><button type="button" data-node="' + esc(id) + '">' +
+          '<span class="name"><span class="dot" style="background:' + color + '"></span><span>' + esc(n.label) + '</span></span>' +
+          '<span class="bar"><i style="width:' + (100 * d / max).toFixed(1) + '%;background:' + color + '"></i></span>' +
+          '<span class="num">' + d + '</span></button></li>';
+      }).join('');
+    }
+
+    function nodeChip(id) {
+      var n = nodeById.get(id);
+      var label = n ? n.label : id;
+      var color = n ? typeColor(n.type) : FALLBACK_COLOR;
+      return '<button type="button" class="node-chip" data-node="' + esc(id) + '">' +
+        '<span class="dot" style="background:' + color + '"></span>' + esc(label) + '</button>';
+    }
+
+    function renderEmptyDetails() {
+      detailsEl.innerHTML = '<p class="placeholder">Click an entity or a relationship in the graph, ' +
+        'or search for one. Larger nodes have more relationships shown.</p>';
+    }
+
+    function renderNodeDetails(id, isPreview) {
+      var n = nodeById.get(id);
+      var shown = shownEdgesOf(id);
+      var total = incident.get(id).length;
+
+      var groups = new Map();
+      shown.forEach(function (e) {
+        var outgoing = e.from === id;
+        var info = relInfo(e.label);
+        // Symmetric relations read the same from either end, so they share one group
+        var key = e.label + (info.out === info.inv ? '' : outgoing ? '>' : '<');
+        if (!groups.has(key)) {
+          groups.set(key, { label: e.label, phrase: outgoing ? info.out : info.inv, color: info.color, items: [] });
+        }
+        groups.get(key).items.push({ other: outgoing ? e.to : e.from, refs: e.references || [] });
+      });
+
+      var orderedGroups = Array.from(groups.values()).sort(function (a, b) {
+        return relTypes.indexOf(a.label) - relTypes.indexOf(b.label) || a.phrase.localeCompare(b.phrase);
+      });
+
+      var relsHtml = orderedGroups.map(function (g) {
+        return '<div class="rel-group"><div class="rel-head"><span class="dot" style="background:' + g.color + '"></span>' +
+          esc(g.phrase) + ' <span class="n">' + g.items.length + '</span></div><ul class="rel-list">' +
+          g.items.map(function (item) {
+            return '<li>' + nodeChip(item.other) + referenceLinks(item.refs) + '</li>';
+          }).join('') + '</ul></div>';
+      }).join('');
+
+      var hiddenCount = total - shown.length;
+
+      detailsEl.innerHTML =
+        '<div class="type-pill"><span class="dot" style="background:' + typeColor(n.type) + '"></span>' + esc(n.type) +
+        (isPreview ? ' · preview' : '') + '</div>' +
+        '<div class="entity-name">' + esc(n.label) + '</div>' +
+        '<div class="degree"><strong>' + shown.length + '</strong> ' +
+        (shown.length === 1 ? 'relationship' : 'relationships') + ' shown' +
+        (hiddenCount ? ' <span>of ' + total + '</span>' : '') + '</div>' +
+        (n.description ? '<p class="description">' + esc(n.description) + '</p>' : '') +
+        (n.date ? '<p class="meta">Date: ' + esc(n.date) + '</p>' : '') +
+        '<div class="subhead">Scriptural references</div><div class="refs">' + referenceLinks(n.references) + '</div>' +
+        (isPreview ? '' :
+          '<div class="subhead">Relationships</div>' +
+          (relsHtml || '<p class="placeholder">None shown with the current filters.</p>') +
+          (hiddenCount ? '<p class="note">' + plural(hiddenCount, 'more relationship') + ' hidden by the current filters.</p>' : ''));
+    }
+
+    function renderEdgeDetails(id) {
+      var e = edgeById.get(id);
+      var info = relInfo(e.label);
+      detailsEl.innerHTML =
+        '<div class="type-pill"><span class="dot" style="background:' + info.color + '"></span>relationship</div>' +
+        '<div class="edge-path">' + nodeChip(e.from) + '<span class="verb">' + esc(info.out.toLowerCase()) + '</span>' +
+        nodeChip(e.to) + '</div>' +
+        '<div class="subhead">Scriptural references</div><div class="refs">' + referenceLinks(e.references) + '</div>';
+    }
+
+    function renderDetails() {
+      var sel = state.selected;
+      if (sel && sel.kind === 'node') renderNodeDetails(sel.id, false);
+      else if (sel && sel.kind === 'edge') renderEdgeDetails(sel.id);
+      else if (state.hovered) renderNodeDetails(state.hovered, true);
+      else renderEmptyDetails();
+    }
+
+    // ---------- Selection ----------
+
+    function select(kind, id, opts) {
+      opts = opts || {};
+      if (kind === 'node') {
+        var n = nodeById.get(id);
+        if (!n) return;
+        if (!state.types.has(n.type)) {
+          state.types.add(n.type);
+          renderTypeFilters();
+        }
+      }
+      state.selected = kind ? { kind: kind, id: id } : null;
+      state.hovered = null;
+      refresh();
+
+      if (kind === 'node') {
+        network.selectNodes([id], false);
+        if (opts.focus) {
+          network.focus(id, {
+            scale: Math.max(network.getScale(), 1.1),
+            animation: { duration: 500, easingFunction: 'easeInOutQuad' }
+          });
+        }
+      } else if (kind === 'edge') {
+        network.selectEdges([id]);
+      } else {
+        network.unselectAll();
+      }
+
+      var hash = kind === 'node' ? '#' + encodeURIComponent(id) : '';
+      history.replaceState(null, '', location.pathname + location.search + hash);
+    }
+
+    // ---------- Filters ----------
+
+    var relFiltersEl = document.getElementById('relFilters');
+    var typeFiltersEl = document.getElementById('typeFilters');
+
+    function toggleButton(attr, value, color, text, count, pressed) {
+      return '<button type="button" class="toggle" ' + attr + '="' + esc(value) + '" aria-pressed="' + pressed + '">' +
+        '<span class="dot" style="background:' + color + '"></span>' + esc(text) +
+        ' <span class="n">' + count + '</span></button>';
+    }
+
+    function renderRelFilters() {
+      relFiltersEl.innerHTML = relTypes.map(function (label) {
+        return toggleButton('data-rel', label, relInfo(label).color, relInfo(label).out, relCounts[label], state.rels.has(label));
+      }).join('');
+    }
+
+    function renderTypeFilters() {
+      typeFiltersEl.innerHTML = entityTypes.map(function (type) {
+        return toggleButton('data-type', type, typeColor(type), prettify(type), typeCounts[type], state.types.has(type));
+      }).join('');
+    }
+
+    function afterFilterChange() {
+      var sel = state.selected;
+      if (sel && sel.kind === 'edge' && !edgeShown(edgeById.get(sel.id))) {
+        select(null);
+      } else if (sel && sel.kind === 'node' && !state.types.has(nodeById.get(sel.id).type)) {
+        select(null);
+      } else {
+        refresh();
+      }
+    }
+
+    relFiltersEl.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-rel]');
+      if (!btn) return;
+      var label = btn.getAttribute('data-rel');
+      if (state.rels.has(label)) state.rels.delete(label); else state.rels.add(label);
+      renderRelFilters();
+      afterFilterChange();
+    });
+
+    typeFiltersEl.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-type]');
+      if (!btn) return;
+      var type = btn.getAttribute('data-type');
+      if (state.types.has(type)) state.types.delete(type); else state.types.add(type);
+      renderTypeFilters();
+      afterFilterChange();
+    });
+
+    document.getElementById('relAll').addEventListener('click', function () {
+      state.rels = new Set(relTypes);
+      renderRelFilters();
+      afterFilterChange();
+    });
+
+    document.getElementById('relNone').addEventListener('click', function () {
+      state.rels = new Set();
+      renderRelFilters();
+      afterFilterChange();
+    });
+
+    document.getElementById('hideIsolated').addEventListener('change', function () {
+      state.hideIsolated = this.checked;
+      refresh();
+    });
+
+    document.getElementById('showLabels').addEventListener('change', function () {
+      state.showLabels = this.checked;
+      refresh();
+    });
+
+    // Any chip, ranking row or search result that names a node selects it
+    document.querySelector('.panel').addEventListener('click', function (event) {
+      var target = event.target.closest('[data-node]');
+      if (!target) return;
+      select('node', target.getAttribute('data-node'), { focus: true });
+    });
+
+    // ---------- Search ----------
+
+    var searchInput = document.getElementById('searchInput');
+    var searchResults = document.getElementById('searchResults');
+    var results = [];
+    var activeIndex = -1;
+
+    function runSearch() {
+      var query = searchInput.value.trim().toLowerCase();
+      activeIndex = -1;
+      if (!query) {
+        results = [];
+        searchResults.innerHTML = '';
+        searchInput.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      results = nodes.filter(function (n) {
+        return n.label.toLowerCase().indexOf(query) >= 0 ||
+          n.id.toLowerCase().indexOf(query) >= 0 ||
+          (n.description || '').toLowerCase().indexOf(query) >= 0;
+      }).sort(function (a, b) {
+        var pa = a.label.toLowerCase().indexOf(query) === 0 ? 0 : 1;
+        var pb = b.label.toLowerCase().indexOf(query) === 0 ? 0 : 1;
+        return pa - pb || incident.get(b.id).length - incident.get(a.id).length || a.label.localeCompare(b.label);
+      }).slice(0, 12);
+
+      if (results.length) activeIndex = 0;
+      searchInput.setAttribute('aria-expanded', 'true');
+      searchResults.innerHTML = results.length ? results.map(function (n, i) {
+        return '<li role="option" data-index="' + i + '" aria-selected="' + (i === activeIndex) + '">' +
+          '<span class="dot" style="background:' + typeColor(n.type) + '"></span>' + esc(n.label) +
+          '<span class="count">' + incident.get(n.id).length + '</span></li>';
+      }).join('') : '<li class="empty">No matches</li>';
+    }
+
+    function highlightResult(index) {
+      activeIndex = index;
+      Array.prototype.forEach.call(searchResults.querySelectorAll('[data-index]'), function (li, i) {
+        li.setAttribute('aria-selected', String(i === index));
+        if (i === index) li.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function chooseResult(index) {
+      var n = results[index];
+      if (!n) return;
+      searchInput.value = '';
+      runSearch();
+      select('node', n.id, { focus: true });
+    }
+
+    searchInput.addEventListener('input', runSearch);
+
+    searchInput.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown' && results.length) {
+        event.preventDefault();
+        highlightResult((activeIndex + 1) % results.length);
+      } else if (event.key === 'ArrowUp' && results.length) {
+        event.preventDefault();
+        highlightResult((activeIndex - 1 + results.length) % results.length);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        chooseResult(activeIndex);
+      } else if (event.key === 'Escape') {
+        searchInput.value = '';
+        runSearch();
+      }
+    });
+
+    searchResults.addEventListener('click', function (event) {
+      var li = event.target.closest('[data-index]');
+      if (li) chooseResult(Number(li.getAttribute('data-index')));
+    });
+
+    // ---------- Size legend ----------
+
+    var sampleDegrees = [1, Math.round(MAX_DEGREE / 3), MAX_DEGREE].filter(function (d, i, arr) {
+      return d > 0 && arr.indexOf(d) === i;
+    });
+    document.getElementById('sizeSamples').innerHTML = sampleDegrees.map(function (d) {
+      var px = (2 * nodeSize(d)).toFixed(0);
+      return '<div class="sample"><div class="circle" style="width:' + px + 'px;height:' + px + 'px"></div>' + d + '</div>';
+    }).join('');
+
+    // ---------- Network ----------
+
+    renderRelFilters();
+    renderTypeFilters();
+    refresh();
+
+    network = new vis.Network(document.getElementById('mynetwork'), { nodes: nodesDS, edges: edgesDS }, {
+      nodes: {
+        shape: 'dot'
+      },
+      edges: {
+        arrows: { to: { enabled: true, scaleFactor: 0.55 } },
+        smooth: { type: 'continuous', roundness: 0.35 },
+        selectionWidth: 0,
+        hoverWidth: 0.5
+      },
+      physics: {
+        solver: 'forceAtlas2Based',
+        forceAtlas2Based: {
+          gravitationalConstant: -70,
+          centralGravity: 0.012,
+          springLength: 120,
+          springConstant: 0.05,
+          damping: 0.5,
+          avoidOverlap: 0.8
+        },
+        minVelocity: 0.8,
+        stabilization: { iterations: 400, updateInterval: 50 }
+      },
+      interaction: {
+        hover: true,
+        tooltipDelay: 250,
+        hoverConnectedEdges: false,
+        selectConnectedEdges: false
+      }
+    });
+
+    network.once('stabilizationIterationsDone', function () {
+      var loading = document.getElementById('loading');
+      loading.classList.add('done');
+      setTimeout(function () { loading.hidden = true; }, 350);
+      network.fit();
+      var initial = decodeURIComponent(location.hash.slice(1));
+      if (initial && nodeById.has(initial)) select('node', initial, { focus: true });
+    });
+
+    network.on('click', function (params) {
+      if (params.nodes.length) select('node', params.nodes[0]);
+      else if (params.edges.length) select('edge', params.edges[0]);
+      else select(null);
+    });
+
+    network.on('doubleClick', function (params) {
+      if (!params.nodes.length && !params.edges.length) {
+        network.fit({ animation: { duration: 500, easingFunction: 'easeInOutQuad' } });
+      }
+    });
+
+    network.on('hoverNode', function (params) {
+      if (state.selected) return;
+      state.hovered = params.node;
+      renderDetails();
+    });
+
+    network.on('blurNode', function () {
+      if (state.selected) return;
+      state.hovered = null;
+      renderDetails();
+    });
+
+    document.getElementById('fitBtn').addEventListener('click', function () {
+      network.fit({ animation: { duration: 500, easingFunction: 'easeInOutQuad' } });
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', function () {
+      select(null);
+    });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
+  }
+})();
 </script>
 </body>
 </html>
