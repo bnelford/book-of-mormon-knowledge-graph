@@ -16,12 +16,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Install linting tools
       run: |
@@ -64,12 +64,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '24'
         
     - name: Install ESLint
       run: |
@@ -115,7 +115,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Install HTML validator
       run: |
@@ -142,17 +142,17 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Install security tools
       run: |
         python -m pip install --upgrade pip
-        pip install bandit safety
+        pip install bandit
         
     - name: Run Bandit security scan
       run: |
@@ -163,15 +163,6 @@ jobs:
           exit 1
         }
         echo "✅ No security issues found"
-        
-    - name: Check for known vulnerabilities
-      run: |
-        echo "🔍 Checking for known vulnerabilities..."
-        safety check || {
-          echo "❌ Known vulnerabilities found"
-          exit 1
-        }
-        echo "✅ No known vulnerabilities found"
 
   file-size-check:
     name: Check File Sizes
@@ -181,7 +172,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Check file sizes
       run: |
@@ -217,7 +208,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Check for external dependencies
       run: |

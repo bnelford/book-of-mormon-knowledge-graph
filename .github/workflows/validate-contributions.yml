@@ -25,12 +25,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Install dependencies
       run: |
@@ -73,75 +73,18 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Validate scriptural references
       run: |
         echo "🔍 Validating scriptural references..."
-        python3 -c "
-        import json
-        import re
-        
-        # Load the knowledge graph
-        with open('knowledge-graph.json', 'r') as f:
-            data = json.load(f)
-        
-        # Valid Book of Mormon books
-        valid_books = [
-            '1 Nephi', '2 Nephi', 'Jacob', 'Enos', 'Jarom', 'Omni', 'Words of Mormon',
-            'Mosiah', 'Alma', 'Helaman', '3 Nephi', '4 Nephi', 'Mormon', 'Ether', 'Moroni'
-        ]
-        
-        # Reference pattern: Book Chapter:Verse
-        reference_pattern = r'^(.+?)\s+(\d+):(\d+)$'
-        
-        all_references = set()
-        issues = []
-        
-        # Collect all references from nodes
-        for node in data.get('nodes', []):
-            for ref in node.get('references', []):
-                all_references.add(ref)
-        
-        # Collect all references from edges
-        for edge in data.get('edges', []):
-            for ref in edge.get('references', []):
-                all_references.add(ref)
-        
-        # Validate each reference
-        for ref in all_references:
-            match = re.match(reference_pattern, ref)
-            if not match:
-                issues.append(f'Invalid reference format: {ref}')
-                continue
-                
-            book_chapter, verse = match.groups()
-            
-            # Check if book is valid
-            book_found = False
-            for valid_book in valid_books:
-                if book_chapter.startswith(valid_book):
-                    book_found = True
-                    break
-            
-            if not book_found:
-                issues.append(f'Unknown book in reference: {ref}')
-        
-        if issues:
-            print('❌ Reference validation issues found:')
-            for issue in issues[:10]:  # Show first 10 issues
-                print(f'  • {issue}')
-            if len(issues) > 10:
-                print(f'  ... and {len(issues) - 10} more issues')
-            exit(1)
-        else:
-            print(f'✅ All {len(all_references)} references are valid')
-        "
+        # validate.py checks every reference against the verse counts in scripture-verse-counts.json
+        python3 validate.py
 
   validate-relationships:
     name: Validate Relationships
@@ -151,12 +94,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Validate relationships
       run: |
@@ -172,7 +115,7 @@ jobs:
         valid_relationships = [
             'parent_of', 'sibling_of', 'ancestor_of', 'member_of', 'founded',
             'involved_in', 'occurred_at', 'converted', 'allied_with', 'opposed_by',
-            'prophesied_by', 'taught_by', 'resided_in'
+            'prophesied_by', 'taught_by', 'resided_in', 'spouse_of', 'named_after'
         ]
         
         # Get all node IDs
@@ -216,12 +159,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Test Python server
       run: |
@@ -235,30 +178,30 @@ jobs:
             echo "✅ Python server is working"
         else
             echo "❌ Python server failed to start or respond"
-            exit(1)
+            exit 1
         fi
         
         # Clean up
         kill $SERVER_PID 2>/dev/null || true
         
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '24'
         
     - name: Test Node.js server
       run: |
         echo "🔍 Testing Node.js server..."
-        timeout 10s node server.js &
+        timeout 10s node server.js --port=8001 &
         SERVER_PID=$!
         sleep 3
         
         # Test if server is responding
-        if curl -f http://localhost:8000/knowledge-graph.html > /dev/null 2>&1; then
+        if curl -f http://localhost:8001/knowledge-graph.html > /dev/null 2>&1; then
             echo "✅ Node.js server is working"
         else
             echo "❌ Node.js server failed to start or respond"
-            exit(1)
+            exit 1
         fi
         
         # Clean up
@@ -272,12 +215,12 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.9'
+        python-version: '3.13'
         
     - name: Generate statistics
       run: |
@@ -312,7 +255,7 @@ jobs:
         
     - name: Comment on PR
       if: github.event_name == 'pull_request'
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       with:
         script: |
           const fs = require('fs');

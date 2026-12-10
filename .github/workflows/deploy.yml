@@ -25,12 +25,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.13'
           
       - name: Validate knowledge graph
         run: |
@@ -70,16 +70,18 @@ jobs:
           kill $NODE_SERVER_PID 2>/dev/null || true
           
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v6
         
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # Upload entire repository as artifact
           path: '.'
 
   # Deployment job
   deploy:
+    # GitHub Pages hosts a single site per repo, so only main may deploy; PRs stop after build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     environment:
       name: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
       url: ${{ steps.deployment.outputs.page_url }}
@@ -88,7 +90,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
 # Ensure other workflows reference the appropriate environments
 # For example, if there are workflows for testing or staging, update them to use "dev" or "prod" environments as needed.

@@ -4,6 +4,7 @@ Simple HTTP server to serve the knowledge graph files locally.
 This resolves CORS issues when loading JSON data in the browser.
 """
 
+import errno
 import http.server
 import socketserver
 import os
@@ -33,7 +34,7 @@ if __name__ == "__main__":
         print("\nServer stopped.")
         sys.exit(0)
     except OSError as e:
-        if e.errno == 48:  # Address already in use
+        if e.errno == errno.EADDRINUSE:  # Address already in use
             print(f"Port {PORT} is already in use. Trying port {PORT + 1}...")
             PORT += 1
             with socketserver.TCPServer(("", PORT), MyHTTPRequestHandler) as httpd:
